@@ -1,0 +1,113 @@
+openapi: 3.1.0
+
+info:
+  title: Booking Service Public API
+  version: 1.0.0
+  description: API for managing workspace bookings in desk booking system
+
+servers:
+  - url: https://api.deskbooking.ru
+
+tags:
+  - name: Bookings
+  - name: Check-in
+
+paths:
+
+  /api/v1/bookings:
+    post:
+      tags:
+        - Bookings
+      summary: Create workspace booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /api/v1/bookings/{bookingId}:
+    get:
+      tags:
+        - Bookings
+      summary: Get booking by id
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Booking not found
+
+  /api/v1/bookings/{bookingId}/check-in:
+    post:
+      tags:
+        - Check-in
+      summary: Check in to workspace
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Check-in successful
+
+components:
+
+  schemas:
+
+    CreateBookingRequest:
+      type: object
+      required:
+        - workspaceId
+        - userId
+        - date
+        - timeSlot
+      properties:
+        workspaceId:
+          type: integer
+        userId:
+          type: integer
+        date:
+          type: string
+          format: date
+        timeSlot:
+          type: string
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        userId:
+          type: integer
+        date:
+          type: string
+          format: date
+        timeSlot:
+          type: string
+        status:
+          type: string
+          enum:
+            - CREATED
+            - CONFIRMED
+            - CANCELLED

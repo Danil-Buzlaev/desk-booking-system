@@ -1,0 +1,73 @@
+openapi: 3.1.0
+
+info:
+  title: Workspace Service Public API
+  version: 1.0.0
+  description: API for managing office workspaces in desk booking system
+
+servers:
+  - url: https://api.deskbooking.ru
+
+tags:
+  - name: Workspaces
+  - name: Floors
+  - name: Offices
+
+paths:
+
+  /api/v1/workspaces:
+    get:
+      tags:
+        - Workspaces
+      summary: Get list of workspaces
+      responses:
+        "200":
+          description: Workspace list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+
+  /api/v1/workspaces/{workspaceId}:
+    get:
+      tags:
+        - Workspaces
+      summary: Get workspace by id
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workspace found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+        "404":
+          description: Workspace not found
+
+components:
+
+  schemas:
+
+    Workspace:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        floorId:
+          type: integer
+        status:
+          type: string
+          enum:
+            - AVAILABLE
+            - OCCUPIED
+            - DISABLED
