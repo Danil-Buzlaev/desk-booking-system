@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  description: API for managing workspace bookings in desk booking system
+  title: Booking Service Public API
+  version: 1.0.0
+servers:
+- url: https://api.deskbooking.ru
+tags:
+- name: Bookings
+- name: Check-in
+paths:
+  /api/v1/bookings:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+          description: Booking created
+      summary: Create workspace booking
+      tags:
+      - Bookings
+  /api/v1/bookings/{bookingId}:
+    get:
+      parameters:
+      - explode: false
+        in: path
+        name: bookingId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+          description: Booking found
+        "404":
+          description: Booking not found
+      summary: Get booking by id
+      tags:
+      - Bookings
+  /api/v1/bookings/{bookingId}/check-in:
+    post:
+      parameters:
+      - explode: false
+        in: path
+        name: bookingId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Check-in successful
+      summary: Check in to workspace
+      tags:
+      - Check-in
+components:
+  schemas:
+    CreateBookingRequest:
+      example:
+        date: 2000-01-23
+        timeSlot: timeSlot
+        userId: 6
+        workspaceId: 0
+      properties:
+        workspaceId:
+          title: workspaceId
+          type: integer
+        userId:
+          title: userId
+          type: integer
+        date:
+          format: date
+          title: date
+          type: string
+        timeSlot:
+          title: timeSlot
+          type: string
+      required:
+      - date
+      - timeSlot
+      - userId
+      - workspaceId
+      title: CreateBookingRequest
+    Booking:
+      example:
+        date: 2000-01-23
+        timeSlot: timeSlot
+        id: 0
+        userId: 1
+        workspaceId: 6
+        status: CREATED
+      properties:
+        id:
+          title: id
+          type: integer
+        workspaceId:
+          title: workspaceId
+          type: integer
+        userId:
+          title: userId
+          type: integer
+        date:
+          format: date
+          title: date
+          type: string
+        timeSlot:
+          title: timeSlot
+          type: string
+        status:
+          enum:
+          - CREATED
+          - CONFIRMED
+          - CANCELLED
+          title: status
+          type: string
+      title: Booking
